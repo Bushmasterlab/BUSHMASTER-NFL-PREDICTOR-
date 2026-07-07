@@ -1,0 +1,21 @@
+<table class="player-table">
+    <thead>
+        <tr>
+            <th>Player</th><th>Pos</th><th>TD%</th><th>Catch</th><th>Rec Yds</th><th>Rush Yds</th><th>Rush TD</th><th>Pass Yds</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for p in players %}
+        <tr>
+            <td>{{ p.name }}</td>
+            <td>{{ p.position }}</td>
+            <td class="green">{{ p.td_chance }}%</td>
+            <td>{{ p.projection.receptions }}</td>
+            <td>{{ p.projection.receiving_yards }}</td>
+            <td>{{ p.projection.rushing_yards }}</td>
+            <td>{{ p.projection.rushing_tds }}</td>
+            <td>{{ p.projection.passing_yards }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>

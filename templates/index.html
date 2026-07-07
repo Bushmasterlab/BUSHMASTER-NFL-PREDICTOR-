@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>BushMaster NFL Predictor V8</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="shield">BM</div>
+            <div>
+                <h1>BUSHMASTER</h1>
+                <p>NFL PREDICTOR V8</p>
+            </div>
+        </div>
+
+        <nav>
+            <a class="active">Dashboard</a>
+            <a>Games</a>
+            <a>Player Props</a>
+            <a>Quarterback Props</a>
+            <a>Running Back Props</a>
+            <a>Wide Receiver Props</a>
+            <a>Tight End Props</a>
+            <a>Team Props</a>
+            <a>Betting Edges</a>
+            <a>Trends & Insights</a>
+            <a>Injuries</a>
+            <a>Settings</a>
+        </nav>
+
+        <div class="source-card">
+            <h3>Data & Roster Source</h3>
+            {% if result %}
+            <p>Roster: {{ result.roster_source }}</p>
+            <p>Stats: NFLVerse {{ result.stats_source_season }}</p>
+            <p>Updated: {{ result.updated }}</p>
+            <span class="live-dot"></span> Live
+            {% endif %}
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h2>Welcome to BushMaster</h2>
+                <p>Your NFL prediction and analytics engine.</p>
+            </div>
+            <div class="top-actions">
+                <span class="season-pill">2026 Ready</span>
+                <span class="data-pill">● Data Live</span>
+            </div>
+        </header>
+
+        <section class="hero">
+            <img src="{{ url_for('static', filename='images/bushmaster_hero.jpeg') }}" alt="BushMaster hero">
+            <div class="hero-overlay"></div>
+            <div class="hero-text">
+                <h2>REAL DATA.<br>SMARTER PICKS.<br>MORE WINS.</h2>
+                <p>Advanced NFL predictions powered by roster and player prop data.</p>
+            </div>
+            <div class="hero-badges">
+                <div><span>Roster Source</span><strong>{{ result.roster_source }}</strong></div>
+                <div><span>Stats Source</span><strong>NFLVerse {{ result.stats_source_season }}</strong></div>
+                <div><span>Last Updated</span><strong>{{ result.updated }}</strong></div>
+            </div>
+        </section>
+
+        <form method="POST" class="game-form">
+            <label>Home Team
+                <select name="home_team">
+                    {% for team in teams %}
+                    <option value="{{ team }}" {% if team == selected_home %}selected{% endif %}>{{ team }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Away Team
+                <select name="away_team">
+                    {% for team in teams %}
+                    <option value="{{ team }}" {% if team == selected_away %}selected{% endif %}>{{ team }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Stats Season
+                <select name="stats_season">
+                    <option value="auto" {% if selected_stats_season == "auto" %}selected{% endif %}>Auto</option>
+                    <option value="2026" {% if selected_stats_season == "2026" %}selected{% endif %}>2026</option>
+                    <option value="2025" {% if selected_stats_season == "2025" %}selected{% endif %}>2025</option>
+                    <option value="2024" {% if selected_stats_season == "2024" %}selected{% endif %}>2024</option>
+                </select>
+            </label>
+            <button type="submit">Run Prediction</button>
+        </form>
+
+        {% if error %}
+        <div class="warning">{{ error }}</div>
+        {% endif %}
+        {% if result.stats_message %}
+        <div class="warning">{{ result.stats_message }}</div>
+        {% endif %}
+
+        <section class="game-strip">
+            <div class="game-card"><b>{{ result.home_code }}</b><span>AT</span><b>{{ result.away_code }}</b><small>Projected {{ result.home_score }} - {{ result.away_score }}</small></div>
+            <div class="game-card"><b>Props</b><span>{{ result.top_props|length }}</span><small>Top player edges loaded</small></div>
+            <div class="game-card"><b>TD Leaders</b><span>{{ result.best_td|length }}</span><small>Anytime TD board ready</small></div>
+            <div class="game-card"><b>Model</b><span>V8</span><small>Dashboard interface</small></div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div class="panel wide">
+                <div class="panel-head">
+                    <h3>Top Player Prop Predictions</h3>
+                    <a>View All Props →</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>Player</th><th>Team</th><th>Prop</th><th>BushMaster Proj</th><th>Edge</th><th>Confidence</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for p in result.top_props %}
+                        <tr>
+                            <td>{{ p.player }}</td>
+                            <td>{{ p.team }}</td>
+                            <td>{{ p.prop }}</td>
+                            <td class="green">{{ p.value }}</td>
+                            <td class="green">+{{ p.edge }}</td>
+                            <td>★★★★☆</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h3>Rushing Touchdown Leaders</h3>
+                    <a>View All →</a>
+                </div>
+                <ol class="leader-list">
+                {% for p in result.best_td %}
+                    <li><span>{{ p.name }}</span><b>{{ p.td_chance }}%</b></li>
+                {% endfor %}
+                </ol>
+            </div>
+
+            <div class="mini-card">
+                <h3>Win Probability</h3>
+                <div class="win-row">
+                    <div><strong style="color:{{ result.home_color }}">{{ result.home_win }}%</strong><span>{{ result.home_code }}</span></div>
+                    <div><strong style="color:{{ result.away_color }}">{{ result.away_win }}%</strong><span>{{ result.away_code }}</span></div>
+                </div>
+            </div>
+
+            <div class="mini-card">
+                <h3>Projected Score</h3>
+                <p><b style="color:{{ result.home_color }}">{{ result.home_code }} {{ result.home_score }}</b> at <b style="color:{{ result.away_color }}">{{ result.away_code }} {{ result.away_score }}</b></p>
+            </div>
+
+            <div class="mini-card">
+                <h3>Team Props</h3>
+                <p>{{ result.home_code }} Rush Yds: {{ result.home_totals.rushing_yards }}</p>
+                <p>{{ result.away_code }} Rush Yds: {{ result.away_totals.rushing_yards }}</p>
+            </div>
+
+            <div class="mini-card">
+                <h3>Touchdowns</h3>
+                <p>{{ result.home_code }} Rush TDs: {{ result.home_totals.rushing_tds }}</p>
+                <p>{{ result.away_code }} Rush TDs: {{ result.away_totals.rushing_tds }}</p>
+            </div>
+        </section>
+
+        <section class="player-grid">
+            <div class="panel">
+                <h3>{{ result.home_team }} Player Board</h3>
+                {% set players = result.home_players %}
+                {% include "player_table.html" %}
+            </div>
+            <div class="panel">
+                <h3>{{ result.away_team }} Player Board</h3>
+                {% set players = result.away_players %}
+                {% include "player_table.html" %}
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
